@@ -1,0 +1,16 @@
+{
+  "network": "testnet",
+  "request": {
+    "id": "demo-split-dinner",
+    "title": "Split dinner (demo)",
+    "amountXLM": "2.5",
+    "memoHash": "a268edb011029cc28b19002e6ef056bac2327940778d4854873fd68f0416f4b3"
+  },
+  "payer": "GAOJMJSQW6XQGR6GRWLOYNQIALE7HDWVK5IMTHIGAX4VQUPXZZBGLMKV",
+  "payee": "GDKEOUWHZGKMO5CXPKY5HOOSF26MPP5BD523XZZCZZGKB6FKKZZI7QWT",
+  "txHash": "75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b",
+  "ledger": 6423793,
+  "successful": true,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b",
+  "verifiedAt": "2026-12-24T20:03:44.358Z"
+}

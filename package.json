@@ -1,0 +1,17 @@
+{
+  "name": "orbit-receipt",
+  "version": "1.0.0",
+  "description": "Split-bill payment requests settled and verified on Stellar",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo.js",
+    "test": "node test.js"
+  },
+  "keywords": [],
+  "author": "StamfordZkc",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

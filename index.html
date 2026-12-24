@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Receipt — split bills, settled on Stellar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%277.5%27 fill=%27%237c5cff%27/%3E%3Cellipse cx=%2718%27 cy=%2718%27 rx=%2716%27 ry=%276.4%27 fill=%27none%27 stroke=%27%2338e1ff%27 stroke-width=%272%27 transform=%27rotate(-24 18 18)%27/%3E%3C/svg%3E">
+<meta name="description" content="Split a bill with friends, settle it on Stellar, and prove it with a receipt anyone can verify.">
+<style>
+  :root{
+    --bg:#060a15; --bg2:#0b1224; --card:#0e1730; --card2:#111d3d;
+    --line:rgba(148,170,255,.16); --line2:rgba(148,170,255,.28);
+    --ink:#eef2ff; --muted:#9fb0d8; --faint:#6b7ca6;
+    --violet:#7c5cff; --violet2:#9d7bff; --cyan:#38e1ff; --mint:#2ee6a8;
+    --amber:#ffc24d; --red:#ff6b7a;
+    --paper:#f7f5ee; --paper-ink:#171a26; --paper-muted:#6a6f82;
+    --radius:18px;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  ::selection{background:var(--violet);color:#fff}
+
+  /* ---------- backdrop ---------- */
+  .sky{position:fixed;inset:0;z-index:-2;background:
+    radial-gradient(900px 520px at 82% -10%,rgba(124,92,255,.34),transparent 62%),
+    radial-gradient(760px 480px at -12% 22%,rgba(56,225,255,.14),transparent 60%),
+    radial-gradient(700px 700px at 55% 115%,rgba(46,230,168,.08),transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 55%)}
+  .stars{position:fixed;inset:0;z-index:-1;opacity:.55;background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 28% 64%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 12%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 63% 38%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 8%,#ffe9b8 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 52%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 82%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 94% 84%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 36% 88%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 55% 70%,#ffe9b8 50%,transparent 51%)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(6,10,21,.72);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;height:66px}
+  .logo{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:800;font-size:18px;letter-spacing:-.02em}
+  .logo:hover{text-decoration:none}
+  .logo svg{display:block}
+  .logo small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  nav{margin-left:auto;display:flex;align-items:center;gap:26px;font-size:14px;font-weight:600}
+  nav a{color:var(--muted)}
+  nav a:hover{color:var(--ink);text-decoration:none}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);background:rgba(124,92,255,.12)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(46,230,168,.16)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;padding:64px 0 54px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--violet2);margin-bottom:20px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:2px}
+  h1{font-size:clamp(40px,4.6vw,62px);line-height:1.04;letter-spacing:-.032em;font-weight:850}
+  h1 .grad{background:linear-gradient(92deg,var(--violet2),var(--cyan) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{margin-top:20px;font-size:18px;line-height:1.62;color:var(--muted);max-width:540px}
+  .lede strong{color:var(--ink)}
+  .cta-row{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:13px;border:1px solid transparent;
+       font:700 15px var(--sans);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--violet),#5b3df0);color:#fff;box-shadow:0 12px 32px -8px rgba(124,92,255,.65)}
+  .btn-primary:hover{box-shadow:0 16px 38px -8px rgba(124,92,255,.8);text-decoration:none}
+  .btn-ghost{background:rgba(148,170,255,.07);border-color:var(--line2);color:var(--ink)}
+  .btn-ghost:hover{background:rgba(148,170,255,.14);text-decoration:none}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:42px}
+  .step{border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;background:rgba(14,23,48,.55)}
+  .step b{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px}
+  .step .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;
+           background:linear-gradient(135deg,var(--violet),var(--cyan));color:#0a0f22;font-size:12px;font-weight:850}
+  .step p{font-size:13px;line-height:1.55;color:var(--muted)}
+
+  /* ---------- receipt ---------- */
+  .receipt-stage{position:relative;display:flex;justify-content:center}
+  .orbit-ring{position:absolute;top:50%;left:50%;width:560px;height:560px;transform:translate(-50%,-54%);opacity:.5;pointer-events:none}
+  .receipt{position:relative;width:min(384px,100%);background:var(--paper);color:var(--paper-ink);border-radius:6px 6px 0 0;
+           padding:30px 30px 26px;transform:rotate(1.6deg);
+           box-shadow:0 40px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08)}
+  .receipt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;
+    background:linear-gradient(-45deg,transparent 8px,var(--paper) 0) 0 0/16px 16px repeat-x,
+               linear-gradient(45deg,transparent 8px,var(--paper) 0) 8px 0/16px 16px repeat-x}
+  .r-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .r-brand{font-weight:850;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+  .r-brand small{display:block;margin-top:3px;font-weight:600;letter-spacing:.08em;font-size:10.5px;color:var(--paper-muted)}
+  .stamp{flex:none;transform:rotate(-9deg);border:2.5px solid #0e9f6e;color:#0e9f6e;border-radius:7px;
+         padding:4px 10px;font-weight:900;letter-spacing:.18em;font-size:13px;text-transform:uppercase;opacity:.92}
+  .r-title{margin-top:22px;font-size:15px;font-weight:700}
+  .r-amount{display:flex;align-items:baseline;gap:9px;margin-top:4px}
+  .r-amount .num{font-size:52px;font-weight:850;letter-spacing:-.03em;line-height:1}
+  .r-amount .unit{font-size:17px;font-weight:800;color:var(--paper-muted);letter-spacing:.06em}
+  .r-sub{margin-top:6px;font-size:12.5px;color:var(--paper-muted)}
+  .r-rule{border:0;border-top:2px dashed #d8d3c4;margin:20px 0}
+  .r-row{display:flex;justify-content:space-between;gap:18px;padding:5.5px 0;font-size:13px}
+  .r-row dt{color:var(--paper-muted);flex:none}
+  .r-row dd{font-family:var(--mono);font-size:12.5px;text-align:right;word-break:break-all}
+  .r-row dd.ok{color:#0e9f6e;font-weight:700;font-family:var(--sans)}
+  .r-foot{margin-top:18px;text-align:center;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-muted)}
+  .r-foot a{color:#5b3df0;font-weight:700}
+  .verified-note{margin-top:26px;text-align:center;font-size:13px;color:var(--muted)}
+  .verified-note .live{color:var(--mint);font-weight:700}
+
+  /* ---------- panels ---------- */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:14px 0 20px}
+  .panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+         border-radius:var(--radius);padding:28px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8)}
+  .panel h2{font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
+  .panel h2 .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;flex:none;
+                background:rgba(124,92,255,.16);border:1px solid var(--line2)}
+  .panel .sub{margin:10px 0 22px;font-size:14px;line-height:1.6;color:var(--muted)}
+  label{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:16px 0 7px}
+  label:first-of-type{margin-top:0}
+  input{width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line2);background:rgba(6,10,21,.6);
+        color:var(--ink);font:500 15px var(--sans);outline:none;transition:border-color .15s,box-shadow .15s}
+  input.mono{font-family:var(--mono);font-size:13.5px}
+  input:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,92,255,.22)}
+  input::placeholder{color:#54648c}
+  .amount-wrap{position:relative}
+  .amount-wrap span{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-weight:800;font-size:13px;color:var(--faint);letter-spacing:.06em}
+  .panel .btn{width:100%;justify-content:center;margin-top:22px}
+  .hint{margin-top:12px;font-size:12.5px;color:var(--faint);line-height:1.55}
+  .result{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(6,10,21,.55);display:none}
+  .result.show{display:block}
+  .result.err{border-color:rgba(255,107,122,.45);color:#ffb3bc;font-size:14px;line-height:1.55}
+  .result h3{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .result h3 .tick{color:var(--mint)}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:13.5px;border-top:1px dashed var(--line)}
+  .kv:first-of-type{border-top:0}
+  .kv dt{color:var(--faint);flex:none}
+  .kv dd{font-family:var(--mono);font-size:12.5px;text-align:right;word-break:break-all}
+  .kv dd.ok{color:var(--mint);font-weight:700;font-family:var(--sans)}
+  .copy-row{display:flex;gap:9px;margin-top:14px}
+  .copy-row input{flex:1;min-width:0}
+  .copy-btn{flex:none;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(148,170,255,.09);
+            color:var(--ink);font:700 13px var(--sans);cursor:pointer}
+  .copy-btn:hover{background:rgba(148,170,255,.18)}
+
+  /* ---------- how / footer ---------- */
+  .how{padding:44px 0 10px}
+  .how h2{font-size:28px;letter-spacing:-.025em;text-align:center}
+  .how .sub{text-align:center;color:var(--muted);margin:12px auto 30px;max-width:620px;line-height:1.65;font-size:15.5px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:24px;background:rgba(14,23,48,.5)}
+  .card h3{font-size:16px;margin-bottom:9px}
+  .card p{font-size:14px;line-height:1.65;color:var(--muted)}
+  .card code{font-family:var(--mono);font-size:12.5px;color:var(--cyan);background:rgba(56,225,255,.09);
+             padding:2px 7px;border-radius:6px;word-break:break-all}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:13.5px}
+  .foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .foot .api{font-family:var(--mono);font-size:12.5px}
+
+  @media (max-width:960px){
+    .hero{grid-template-columns:1fr;gap:48px;padding:44px 0 40px}
+    .lede{max-width:none}
+    .panels,.cards{grid-template-columns:1fr}
+    nav a:not(.pill){display:none}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 18px}
+    .steps{grid-template-columns:1fr}
+    .panel{padding:22px 18px}
+    .receipt{padding:24px 22px 22px;transform:rotate(1deg)}
+    .r-amount .num{font-size:44px}
+    .orbit-ring{width:92vw;height:92vw}
+    .cta-row .btn{flex:1;justify-content:center;white-space:nowrap;padding:14px 10px;font-size:14.5px}
+    .foot{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="stars"></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="7.5" fill="url(#lg)"/>
+        <ellipse cx="18" cy="18" rx="16" ry="6.4" stroke="#7c5cff" stroke-width="2" transform="rotate(-24 18 18)"/>
+        <circle cx="31.5" cy="11.5" r="3" fill="#38e1ff"/>
+        <defs><linearGradient id="lg" x1="10" y1="10" x2="26" y2="26">
+          <stop stop-color="#9d7bff"/><stop offset="1" stop-color="#38e1ff"/></linearGradient></defs>
+      </svg>
+      <span>Orbit Receipt<small>Settled on Stellar</small></span>
+    </a>
+    <nav>
+      <a href="#create">Create request</a>
+      <a href="#verify">Verify receipt</a>
+      <a href="#how">How it works</a>
+      <span class="pill"><span class="dot"></span>Stellar testnet</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Split bills · Stellar payments</p>
+      <h1>Split the bill.<br>Settle on Stellar.<br><span class="grad">Keep the receipt.</span></h1>
+      <p class="lede">Create a payment request, get paid in <strong>XLM</strong> with a memo hash that
+        binds the payment to your request forever, and hand anyone a receipt they can
+        <strong>verify on-chain in seconds</strong>. No accounts. No custody. The chain is the receipt book.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#create">Create a request
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-ghost" href="#verify">Verify a receipt</a>
+      </div>
+      <div class="steps">
+        <div class="step"><b><span class="n">1</span>Request</b>
+          <p>Title, amount, destination. You get a unique memo hash for the bill.</p></div>
+        <div class="step"><b><span class="n">2</span>Pay</b>
+          <p>Your friend sends XLM with that memo hash attached to the payment.</p></div>
+        <div class="step"><b><span class="n">3</span>Prove</b>
+          <p>Anyone pastes the tx hash and sees exactly what was paid, and for what.</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="receipt-stage">
+        <svg class="orbit-ring" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+          <circle cx="280" cy="280" r="252" stroke="rgba(148,170,255,.22)" stroke-dasharray="3 9"/>
+          <ellipse cx="280" cy="280" rx="252" ry="96" stroke="rgba(124,92,255,.4)" stroke-width="1.6" transform="rotate(-24 280 280)"/>
+          <circle cx="498" cy="168" r="7" fill="#38e1ff"/>
+          <circle cx="86" cy="412" r="5" fill="#9d7bff"/>
+        </svg>
+        <article class="receipt" aria-label="Verified testnet receipt">
+          <div class="r-head">
+            <p class="r-brand">Orbit Receipt<small>Stellar testnet · live proof</small></p>
+            <span class="stamp">Paid</span>
+          </div>
+          <p class="r-title">Split dinner (demo)</p>
+          <p class="r-amount"><span class="num">2.5</span><span class="unit">XLM</span></p>
+          <p class="r-sub">Settled on-chain · ledger 6,423,793</p>
+          <hr class="r-rule">
+          <dl>
+            <div class="r-row"><dt>Status</dt><dd class="ok">Successful</dd></div>
+            <div class="r-row"><dt>From</dt><dd>GAOJ…GLMKV</dd></div>
+            <div class="r-row"><dt>To</dt><dd>GDKE…7QWT</dd></div>
+            <div class="r-row"><dt>Memo hash</dt><dd>a268…f4b3</dd></div>
+            <div class="r-row"><dt>Tx hash</dt><dd>75c9…0b0b</dd></div>
+          </dl>
+          <hr class="r-rule">
+          <p class="r-foot">Verify it yourself ·
+            <a href="https://stellar.expert/explorer/testnet/tx/75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b" target="_blank" rel="noopener">stellar.expert ↗</a></p>
+        </article>
+      </div>
+      <p class="verified-note" id="liveNote">A real testnet payment, bound to its request by memo hash.</p>
+    </div>
+  </section>
+
+  <!-- ================= PANELS ================= -->
+  <section class="panels">
+    <div class="panel" id="create">
+      <h2><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21V3Z" stroke="#9d7bff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="#38e1ff" stroke-width="1.8" stroke-linecap="round"/></svg></span>Create a payment request</h2>
+      <p class="sub">Name the bill, set the amount, and get a memo hash your friend attaches to the XLM payment — that hash is what ties the money to this request.</p>
+      <form id="createForm">
+        <label for="fTitle">What is it for?</label>
+        <input id="fTitle" value="Split dinner" maxlength="80" autocomplete="off">
+        <label for="fAmount">Amount</label>
+        <div class="amount-wrap">
+          <input id="fAmount" value="2.5" inputmode="decimal" autocomplete="off"><span>XLM</span>
+        </div>
+        <label for="fDest">Destination account</label>
+        <input id="fDest" class="mono" value="GDKEOUWHZGKMO5CXPKY5HOOSF26MPP5BD523XZZCZZGKB6FKKZZI7QWT" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary" id="createBtn" type="submit">Create request</button>
+        <p class="hint">Prefilled with the demo payee so you can try it in one click. Swap in any Stellar account (starts with G, 56 characters).</p>
+      </form>
+      <div class="result" id="createResult" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="verify">
+      <h2><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 5 5.8v5.4c0 4.4 2.9 7.6 7 9.3 4.1-1.7 7-4.9 7-9.3V5.8L12 3Z" stroke="#9d7bff" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 11.8 2.2 2.2L15.4 9.6" stroke="#2ee6a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Verify a receipt</h2>
+      <p class="sub">Paste any Stellar transaction hash. We read it back from Horizon and show the payment, the ledger, and which request it settled.</p>
+      <form id="verifyForm">
+        <label for="fTx">Transaction hash</label>
+        <input id="fTx" class="mono" value="75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary" id="verifyBtn" type="submit">Verify on Horizon</button>
+        <p class="hint">Prefilled with the live proof transaction from the receipt above — verify it, then try your own.</p>
+      </form>
+      <div class="result" id="verifyResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section class="how" id="how">
+    <h2>Why the memo hash matters</h2>
+    <p class="sub">A plain payment says money moved. A memo-hash payment says money moved <em>for this bill</em> — permanently, publicly, and without trusting a screenshot.</p>
+    <div class="cards">
+      <div class="card"><h3>Bound, not labelled</h3>
+        <p>Each request derives its memo from <code>sha256("orbit-receipt:" + id)</code>. The hash rides inside the signed transaction, so it cannot be edited, backdated, or re-pointed at a different bill.</p></div>
+      <div class="card"><h3>Verified from Horizon</h3>
+        <p>Verification reads the transaction straight from Stellar's Horizon API — amount, sender, receiver, ledger, success flag. If the memo matches a request, the receipt names it.</p></div>
+      <div class="card"><h3>No custody, ever</h3>
+        <p>Orbit Receipt never holds keys or funds. Payers pay from their own wallet; the server only creates requests and reads the chain. Testnet by default, mainnet by one env var.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><strong style="color:var(--muted)">Orbit Receipt</strong> · Split bills, settled on Stellar · MIT</span>
+    <span class="api">POST /requests · GET /requests/:id · GET /verify/:txHash</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function short(s){ s = String(s); return s.length > 18 ? s.slice(0,8) + "…" + s.slice(-6) : s; }
+  function kv(k, v, cls){ return '<div class="kv"><dt>' + esc(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : "") + ' title="' + esc(v) + '">' + esc(v) + "</dd></div>"; }
+
+  function showError(box, msg){
+    box.className = "result show err";
+    box.textContent = msg;
+  }
+
+  /* ---- create ---- */
+  $("createForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("createBtn"), box = $("createResult");
+    btn.disabled = true; btn.textContent = "Creating…";
+    fetch("/requests", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: $("fTitle").value.trim(),
+                             amount: $("fAmount").value.trim(),
+                             destination: $("fDest").value.trim() })
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      if (!res.ok) throw new Error(res.j.error || "Request failed");
+      var j = res.j;
+      box.className = "result show";
+      box.innerHTML =
+        '<h3><span class="tick">✓</span> Request created — send this to your friend</h3>' +
+        "<dl>" +
+        kv("Request", j.title) +
+        kv("Amount", j.amount + " XLM") +
+        kv("Pay to", short(j.destination)) +
+        kv("Memo hash", short(j.memoHash)) +
+        kv("Status", j.status) +
+        "</dl>" +
+        '<div class="copy-row"><input class="mono" id="payHint" readonly value="' + esc(j.payHint) + '">' +
+        '<button class="copy-btn" id="copyHint" type="button">Copy</button></div>' +
+        '<p class="hint">The payer attaches this memo hash to the XLM payment. Once it lands, verify the tx hash on the right and the receipt will name this request.</p>';
+      $("copyHint").addEventListener("click", function(){
+        var inp = $("payHint"); inp.select();
+        if (navigator.clipboard) navigator.clipboard.writeText(inp.value);
+        this.textContent = "Copied ✓";
+        var b = this; setTimeout(function(){ b.textContent = "Copy"; }, 1600);
+      });
+    }).catch(function(err){
+      showError(box, "Could not create the request: " + err.message +
+        ". Check the amount is a number and the destination is a valid Stellar account (G…, 56 characters).");
+    }).finally(function(){ btn.disabled = false; btn.textContent = "Create request"; });
+  });
+
+  /* ---- verify ---- */
+  function verify(tx, box, btn){
+    if (!/^[a-f0-9]{64}$/i.test(tx)) {
+      showError(box, "That does not look like a transaction hash — it should be 64 hexadecimal characters.");
+      return Promise.resolve();
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Reading Horizon…"; }
+    return fetch("/verify/" + tx.toLowerCase())
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (!res.ok) throw new Error(res.j.error || "Verification failed");
+        var j = res.j, p = (j.payments && j.payments[0]) || null;
+        var rows = kv("Status", j.successful ? "Successful ✓" : "Failed", j.successful ? "ok" : "");
+        if (p) {
+          rows += kv("Amount", String(parseFloat(p.amount)) + " XLM");
+          rows += kv("From", short(p.from));
+          rows += kv("To", short(p.to));
+        }
+        if (isFinite(j.ledger)) rows += kv("Ledger", Number(j.ledger).toLocaleString("en-US"));
+        rows += kv("Memo type", j.memoType || "none");
+        rows += kv("Settled request", j.matchedRequest || "— (created in another session)");
+        box.className = "result show";
+        box.innerHTML =
+          '<h3><span class="tick">✓</span> Receipt verified on-chain</h3><dl>' + rows + "</dl>" +
+          '<p class="hint">Full record: <a href="' + esc(j.explorer) + '" target="_blank" rel="noopener">stellar.expert ↗</a> · tx ' + esc(short(j.hash)) + "</p>";
+        return j;
+      })
+      .catch(function(err){
+        showError(box, "Could not verify that hash: " + err.message +
+          ". Make sure it is a testnet transaction hash.");
+      })
+      .finally(function(){ if (btn) { btn.disabled = false; btn.textContent = "Verify on Horizon"; } });
+  }
+  $("verifyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    verify($("fTx").value.trim(), $("verifyResult"), $("verifyBtn"));
+  });
+
+  /* ---- live-check the hero proof; show the result in the verify panel ---- */
+  verify($("fTx").value.trim(), $("verifyResult"), null)
+    .then(function(j){
+      if (j && j.successful) {
+        $("liveNote").innerHTML =
+          '<span class="live">● Live-checked just now</span> — Horizon confirms this payment' +
+          (isFinite(j.ledger) ? " on ledger " + Number(j.ledger).toLocaleString("en-US") : "") + ".";
+      }
+    });
+})();
+</script>
+</body>
+</html>
