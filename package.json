@@ -1,17 +1,48 @@
 {
   "name": "orbit-receipt",
-  "version": "1.0.0",
-  "description": "Split-bill payment requests settled and verified on Stellar",
+  "version": "2.10.2",
+  "description": "Stateless split-bill receipts settled and verified on Stellar - the link is the bill (EN/ID bill assistant, CLI, Freighter, SEP-53 void, USD/IDR, PWA, Soroban escrow registry + CAP-0084 W shares, bare claim/recover, signed webhook + retry SDK, accounting CSV, diagnostics, percent splits, recurring series, payout XDR plan, live badge, cargo 40/40)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "demo": "node demo.js",
     "test": "node test.js"
   },
-  "keywords": [],
+  "keywords": [
+    "stellar",
+    "payments",
+    "split-bill",
+    "sep-0007",
+    "receipts",
+    "testnet",
+    "horizon",
+    "usdc",
+    "stateless",
+    "pwa",
+    "refund",
+    "void",
+    "mainnet-read-only",
+    "i18n",
+    "freighter",
+    "sep-53",
+    "idr",
+    "soroban",
+    "escrow",
+    "reminders",
+    "openapi",
+    "mcp",
+    "bare-transfer-recovery",
+    "webhook"
+  ],
   "author": "StamfordZkc",
   "license": "MIT",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "orbit": "cli/orbit.js"
   }
 }

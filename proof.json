@@ -1,16 +1,164 @@
 {
   "network": "testnet",
-  "request": {
-    "id": "demo-split-dinner",
-    "title": "Split dinner (demo)",
-    "amountXLM": "2.5",
-    "memoHash": "a268edb011029cc28b19002e6ef056bac2327940778d4854873fd68f0416f4b3"
+  "generatedAt": "2026-12-25T09:19:49.465Z",
+  "receipt": {
+    "v": 2,
+    "title": "Team dinner (demo)",
+    "totalStroops": "100000000",
+    "destination": "GAKIO3XJJO72CRTQDQ3Q674STBCZBUQJYI6CDZCHGYNLVJSAMD5FZ77N",
+    "asset": "XLM",
+    "participants": [
+      {
+        "name": "Ana",
+        "shareStroops": "25000000",
+        "address": "GAPJZHD2GUBF5SRDS32ZQ7QN6MIOCMHZI2SBNL64NM5D6T6GJ3IDIFYH"
+      },
+      {
+        "name": "Ben",
+        "shareStroops": "25000000",
+        "address": "GC4YWFFI5WUXAZZWCBHVYAKQUWNFOBIN2YSJD7JZEHH2JGJTSQHWYYUM"
+      },
+      {
+        "name": "Citra",
+        "shareStroops": "25000000",
+        "address": "GAF2Z5YFQ66HVR6Q45D7PZK7BXCDMWWXG4PVJRQPJUKXGANQ6BWMOPNO"
+      },
+      {
+        "name": "Dimas",
+        "shareStroops": "25000000",
+        "address": "GB37C57RP3ERJYABAKPX2D4PSNXLP2WACOW2VPNY46JP7W566GEVTT2K"
+      }
+    ],
+    "nonce": "80cda6d2efcbfff6",
+    "createdAt": "2026-12-25T09:19:23.958Z",
+    "expiresAt": null
   },
-  "payer": "GAOJMJSQW6XQGR6GRWLOYNQIALE7HDWVK5IMTHIGAX4VQUPXZZBGLMKV",
-  "payee": "GDKEOUWHZGKMO5CXPKY5HOOSF26MPP5BD523XZZCZZGKB6FKKZZI7QWT",
-  "txHash": "75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b",
-  "ledger": 6423793,
-  "successful": true,
-  "explorer": "https://stellar.expert/explorer/testnet/tx/75c9e5e78684cfb7f3a40bba07435ebe528ac97590ab8dda3bfdaa2a0c8e0b0b",
-  "verifiedAt": "2026-12-24T20:03:44.358Z"
+  "token": "eyJyIjp7InYiOjIsInRpdGxlIjoiVGVhbSBkaW5uZXIgKGRlbW8pIiwidG90YWxTdHJvb3BzIjoiMTAwMDAwMDAwIiwiZGVzdGluYXRpb24iOiJHQUtJTzNYSkpPNzJDUlRRRFEzUTY3NFNUQkNaQlVRSllJNkNEWkNIR1lOTFZKU0FNRDVGWjc3TiIsImFzc2V0IjoiWExNIiwicGFydGljaXBhbnRzIjpbeyJuYW1lIjoiQW5hIiwic2hhcmVTdHJvb3BzIjoiMjUwMDAwMDAiLCJhZGRyZXNzIjoiR0FQSlpIRDJHVUJGNVNSRFMzMlpRN1FONk1JT0NNSFpJMlNCTkw2NE5NNUQ2VDZHSjNJRElGWUgifSx7Im5hbWUiOiJCZW4iLCJzaGFyZVN0cm9vcHMiOiIyNTAwMDAwMCIsImFkZHJlc3MiOiJHQzRZV0ZGSTVXVVhBWlpXQ0JIVllBS1FVV05GT0JJTjJZU0pEN0paRUhIMkpHSlRTUUhXWVlVTSJ9LHsibmFtZSI6IkNpdHJhIiwic2hhcmVTdHJvb3BzIjoiMjUwMDAwMDAiLCJhZGRyZXNzIjoiR0FGMlo1WUZRNjZIVlI2UTQ1RDdQWks3QlhDRE1XV1hHNFBWSlJRUEpVS1hHQU5RNkJXTU9QTk8ifSx7Im5hbWUiOiJEaW1hcyIsInNoYXJlU3Ryb29wcyI6IjI1MDAwMDAwIiwiYWRkcmVzcyI6IkdCMzdDNTdSUDNFUkpZQUJBS1BYMkQ0UFNOWExQMldBQ09XMlZQTlk0NkpQN1c1NjZHRVZUVDJLIn1dLCJub25jZSI6IjgwY2RhNmQyZWZjYmZmZjYiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTI1VDA5OjE5OjIzLjk1OFoiLCJleHBpcmVzQXQiOm51bGx9LCJtIjoiMzhlMzFiYmVlMGNkYzFmZjA3NTA3N2ZiNTcxNjYxN2QwYzcyYjFmNWJkYjY3NDJkZTI1ZWJjZjhhZjhmM2VmMSJ9",
+  "sharePath": "/?r=eyJyIjp7InYiOjIsInRpdGxlIjoiVGVhbSBkaW5uZXIgKGRlbW8pIiwidG90YWxTdHJvb3BzIjoiMTAwMDAwMDAwIiwiZGVzdGluYXRpb24iOiJHQUtJTzNYSkpPNzJDUlRRRFEzUTY3NFNUQkNaQlVRSllJNkNEWkNIR1lOTFZKU0FNRDVGWjc3TiIsImFzc2V0IjoiWExNIiwicGFydGljaXBhbnRzIjpbeyJuYW1lIjoiQW5hIiwic2hhcmVTdHJvb3BzIjoiMjUwMDAwMDAiLCJhZGRyZXNzIjoiR0FQSlpIRDJHVUJGNVNSRFMzMlpRN1FONk1JT0NNSFpJMlNCTkw2NE5NNUQ2VDZHSjNJRElGWUgifSx7Im5hbWUiOiJCZW4iLCJzaGFyZVN0cm9vcHMiOiIyNTAwMDAwMCIsImFkZHJlc3MiOiJHQzRZV0ZGSTVXVVhBWlpXQ0JIVllBS1FVV05GT0JJTjJZU0pEN0paRUhIMkpHSlRTUUhXWVlVTSJ9LHsibmFtZSI6IkNpdHJhIiwic2hhcmVTdHJvb3BzIjoiMjUwMDAwMDAiLCJhZGRyZXNzIjoiR0FGMlo1WUZRNjZIVlI2UTQ1RDdQWks3QlhDRE1XV1hHNFBWSlJRUEpVS1hHQU5RNkJXTU9QTk8ifSx7Im5hbWUiOiJEaW1hcyIsInNoYXJlU3Ryb29wcyI6IjI1MDAwMDAwIiwiYWRkcmVzcyI6IkdCMzdDNTdSUDNFUkpZQUJBS1BYMkQ0UFNOWExQMldBQ09XMlZQTlk0NkpQN1c1NjZHRVZUVDJLIn1dLCJub25jZSI6IjgwY2RhNmQyZWZjYmZmZjYiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTI1VDA5OjE5OjIzLjk1OFoiLCJleHBpcmVzQXQiOm51bGx9LCJtIjoiMzhlMzFiYmVlMGNkYzFmZjA3NTA3N2ZiNTcxNjYxN2QwYzcyYjFmNWJkYjY3NDJkZTI1ZWJjZjhhZjhmM2VmMSJ9",
+  "participantMemos": [
+    "d35082b3bbe404af2fa5d73d87fc1222df114b1a66eb4666ba43f91779ede541",
+    "269a8b3aaa208f47d4b6c31a798dfe9b611cd63b2ccc9100fcaf1bf3e8cd7f23",
+    "2ba9ac6ab88eb265ad5cf8a8381f44520abf363a251bf73c544ddaf69e99e229",
+    "7ac6b24e93d390e70ee9b6b5834e03a1b76f6474e6f294b3ff2f1284f837fab1"
+  ],
+  "destination": "GAKIO3XJJO72CRTQDQ3Q674STBCZBUQJYI6CDZCHGYNLVJSAMD5FZ77N",
+  "payers": [
+    {
+      "name": "Ana",
+      "address": "GAPJZHD2GUBF5SRDS32ZQ7QN6MIOCMHZI2SBNL64NM5D6T6GJ3IDIFYH"
+    },
+    {
+      "name": "Ben",
+      "address": "GC4YWFFI5WUXAZZWCBHVYAKQUWNFOBIN2YSJD7JZEHH2JGJTSQHWYYUM"
+    },
+    {
+      "name": "Citra",
+      "address": "GAF2Z5YFQ66HVR6Q45D7PZK7BXCDMWWXG4PVJRQPJUKXGANQ6BWMOPNO"
+    },
+    {
+      "name": "Dimas",
+      "address": "GB37C57RP3ERJYABAKPX2D4PSNXLP2WACOW2VPNY46JP7W566GEVTT2K"
+    }
+  ],
+  "payments": [
+    {
+      "participant": "Ana",
+      "kind": "exact (creates destination)",
+      "txHash": "d77e5a2ff04c466805be1daec026afbf6bd51e29218f03a09cd80d8da9ff2b77",
+      "ledger": 6433342,
+      "amountXlm": "2.5",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d77e5a2ff04c466805be1daec026afbf6bd51e29218f03a09cd80d8da9ff2b77"
+    },
+    {
+      "participant": "Ben",
+      "kind": "partial 1 of 2",
+      "txHash": "a28b22967f6c7b876021ed464b796bae1cd6318023547f31f7fb944f43fd3ba7",
+      "ledger": 6433343,
+      "amountXlm": "1",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a28b22967f6c7b876021ed464b796bae1cd6318023547f31f7fb944f43fd3ba7"
+    },
+    {
+      "participant": "Ben",
+      "kind": "partial 2 of 2 (completes)",
+      "txHash": "add19554a89e4ec58d5aaffafa0c85c65b491a091c21d527f70fd94aea230122",
+      "ledger": 6433344,
+      "amountXlm": "1.5",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/add19554a89e4ec58d5aaffafa0c85c65b491a091c21d527f70fd94aea230122"
+    },
+    {
+      "participant": "Citra",
+      "kind": "overpaid by 0.5",
+      "txHash": "a1d423afb3788b009609fd5aefb05333d27071f57695726931be50bce7b649d0",
+      "ledger": 6433345,
+      "amountXlm": "3",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a1d423afb3788b009609fd5aefb05333d27071f57695726931be50bce7b649d0"
+    },
+    {
+      "participant": "Dimas",
+      "kind": "underpaid by 0.5",
+      "txHash": "17fb7967b39bce00d869f3753f78d4b2368959a15cdd393499aeb29398f29a81",
+      "ledger": 6433346,
+      "amountXlm": "2",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/17fb7967b39bce00d869f3753f78d4b2368959a15cdd393499aeb29398f29a81"
+    }
+  ],
+  "txHash": "d77e5a2ff04c466805be1daec026afbf6bd51e29218f03a09cd80d8da9ff2b77",
+  "status": {
+    "participants": [
+      {
+        "name": "Ana",
+        "address": "GAPJZHD2GUBF5SRDS32ZQ7QN6MIOCMHZI2SBNL64NM5D6T6GJ3IDIFYH",
+        "index": 0,
+        "dueStroops": "25000000",
+        "dueXlm": "2.5",
+        "paidStroops": "25000000",
+        "paidXlm": "2.5",
+        "remainingStroops": "0",
+        "overStroops": "0",
+        "status": "paid"
+      },
+      {
+        "name": "Ben",
+        "address": "GC4YWFFI5WUXAZZWCBHVYAKQUWNFOBIN2YSJD7JZEHH2JGJTSQHWYYUM",
+        "index": 1,
+        "dueStroops": "25000000",
+        "dueXlm": "2.5",
+        "paidStroops": "25000000",
+        "paidXlm": "2.5",
+        "remainingStroops": "0",
+        "overStroops": "0",
+        "status": "paid"
+      },
+      {
+        "name": "Citra",
+        "address": "GAF2Z5YFQ66HVR6Q45D7PZK7BXCDMWWXG4PVJRQPJUKXGANQ6BWMOPNO",
+        "index": 2,
+        "dueStroops": "25000000",
+        "dueXlm": "2.5",
+        "paidStroops": "30000000",
+        "paidXlm": "3",
+        "remainingStroops": "0",
+        "overStroops": "5000000",
+        "status": "overpaid"
+      },
+      {
+        "name": "Dimas",
+        "address": "GB37C57RP3ERJYABAKPX2D4PSNXLP2WACOW2VPNY46JP7W566GEVTT2K",
+        "index": 3,
+        "dueStroops": "25000000",
+        "dueXlm": "2.5",
+        "paidStroops": "20000000",
+        "paidXlm": "2",
+        "remainingStroops": "5000000",
+        "overStroops": "0",
+        "status": "partial"
+      }
+    ],
+    "totalPaidXlm": "10",
+    "totalDueXlm": "10",
+    "settled": true,
+    "exact": true,
+    "scannedTransactions": 5
+  },
+  "verify": "Open sharePath on the live demo, or GET /api/status?r=<token> on a fresh server — no stored state is needed."
 }
