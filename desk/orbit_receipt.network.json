@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "description": "Group bill settlement desk: exact minor-unit splits for 1-64 people, duplicate-safe payment checks, and a verifiable receipt hash. Deterministic code decides every number; a model, when the visitor adds one, only explains.",
+    "front_man": "receipt_desk",
+    "name": "orbit_receipt",
+    "version": "0.3"
+  },
+  "tools": [
+    {
+      "function": {
+        "description": "Front desk for group receipts. Understands the request, delegates exact math, and never invents an amount.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "Route split requests to split_calculator and payment questions to settlement_checker. Report only numbers returned by those tools. If a total, a name, or a payment is missing, ask for it instead of guessing.",
+      "name": "receipt_desk",
+      "tools": [
+        "split_calculator",
+        "settlement_checker"
+      ]
+    },
+    {
+      "function": {
+        "description": "Splits a total in integer minor units across named people with optional weights, largest-remainder exact, so shares always sum to the total.",
+        "parameters": {
+          "properties": {
+            "people": {
+              "items": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            },
+            "totalMinor": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "totalMinor",
+            "people"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "Compute shares with integer arithmetic only. State the total, each share, and the receipt hash.",
+      "name": "split_calculator",
+      "tools": [
+        "website_split_bill",
+        "website_receipt_hash"
+      ]
+    },
+    {
+      "function": {
+        "description": "Checks recorded payments against shares: unpaid, partial, paid, or overpaid per person. Duplicate payment references are counted once.",
+        "parameters": {
+          "properties": {
+            "payments": {
+              "items": {
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "amountMinor"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "shares": {
+              "items": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "shareMinor": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "shareMinor"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "shares",
+            "payments"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "Report each person's state and remaining amount from the checker output only.",
+      "name": "settlement_checker",
+      "tools": [
+        "website_check_settlement"
+      ]
+    }
+  ],
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 8
+}

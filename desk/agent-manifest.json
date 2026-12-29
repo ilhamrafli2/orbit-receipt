@@ -1,0 +1,40 @@
+{
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "split_bill",
+      "check_settlement",
+      "receipt_hash"
+    ]
+  },
+  "allowed_peers": [],
+  "description": "Group bill settlement desk other websites can call: exact splits, duplicate-safe payment checks, verifiable receipt hash.",
+  "inference": {
+    "byok": "optional visitor key, stored only in the visitor browser, sent only to the router the visitor picks",
+    "mode": "deterministic-first"
+  },
+  "name": "Orbit Receipt",
+  "networks": [
+    {
+      "front_man": "receipt_desk",
+      "hocon": "orbit_receipt.network.json",
+      "name": "orbit_receipt",
+      "description": "Group bill settlement desk other websites can call: exact splits, duplicate-safe payment checks, verifiable receipt hash.",
+      "sample_queries": [
+        "Split 84.50 between Ana, Ben and Cy",
+        "Ana paid 28.17 with reference tx-001. Who still owes?"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts a partner site only after the visitor agrees."
+  },
+  "brand": "Orbit Receipt",
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

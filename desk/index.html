@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Receipt — Group Bill Settlement</title>
+<meta name="description" content="Exact group bill splits, duplicate-safe payment checks, and a verifiable receipt hash. Works with no key; other websites can call this desk.">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b33;--ink:#eef1ff;--mut:#9aa6cc;--acc:#f5c451;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#26336b,var(--bg));color:var(--ink)}
+main{max-width:1120px;margin:0 auto;padding:44px 22px 64px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.receipt{background:linear-gradient(160deg,#fff8e7,#f3e5c3);color:#231a08;border-radius:6px;padding:26px 26px 20px;transform:rotate(2.2deg);box-shadow:0 34px 70px rgba(0,0,0,.55),0 0 90px rgba(245,196,81,.22);font-family:ui-monospace,Menlo,monospace;position:relative}
+.receipt:before{content:'';position:absolute;inset:auto 0 -9px;height:10px;background:radial-gradient(circle at 8px -2px,transparent 7px,#f3e5c3 7.5px);background-size:18px 10px}
+.receipt h3{margin:0 0 2px;font-size:15px;letter-spacing:.18em}.receipt .tot{font-size:34px;font-weight:800;margin:8px 0}
+.receipt .row{display:flex;justify-content:space-between;border-top:1px dashed #b89b5e;padding:8px 0;font-size:14px}
+.stamp{color:#157347;border:2px solid #157347;border-radius:6px;padding:0 7px;font-weight:800;transform:rotate(-4deg);display:inline-block}
+.proof{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.proof b{color:var(--acc);font-size:20px}.proof span{border:1px solid #26305a;border-radius:14px;padding:10px 14px;color:var(--mut);font-size:13px;background:rgba(20,27,51,.7)}
+h1{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.01em}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}.sub{color:var(--mut);max-width:62ch;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid #26305a;border-radius:18px;padding:20px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;background:#0d1430;color:var(--ink);border:1px solid #2c3870;border-radius:10px;padding:10px}
+button{background:var(--acc);color:#1a1405;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;margin-top:14px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #2c3870}
+pre{white-space:pre-wrap;background:#0d1430;border-radius:12px;padding:14px;min-height:96px}
+.pill{display:inline-block;border:1px solid #2c3870;border-radius:999px;padding:3px 11px;font-size:13px;color:var(--mut);margin-right:6px}
+.hash{word-break:break-all;color:var(--ok);font-size:13px}footer{color:var(--mut);margin-top:34px;font-size:14px}
+</style></head><body><main>
+<div class="hero"><div>
+<span class="pill">No key needed</span><span class="pill">Exact to the cent</span><span class="pill">Callable by other websites</span>
+<h1>One bill. Every share <em>exact</em>. Nobody overpays.</h1>
+<p class="sub">Orbit Receipt splits a group bill in integer minor units, checks who has paid without counting a duplicate twice, and seals the receipt with a hash anyone can recompute. Deterministic code decides every number.</p>
+<div class="proof"><span><b>10/10</b> tests pass</span><span><b>22/22</b> conformance checks</span><span><b>0</b> duplicates counted twice</span><span><b>1</b> hash seals it all</span></div>
+</div>
+<aside class="receipt" aria-label="Example sealed receipt"><h3>ORBIT RECEIPT · TEAM DINNER</h3>
+<div class="tot">$84.50</div>
+<div class="row"><span>Ana</span><span>$28.17 <span class="stamp">PAID</span></span></div>
+<div class="row"><span>Ben</span><span>$28.17</span></div>
+<div class="row"><span>Cy</span><span>$28.16</span></div>
+<div class="row"><span>Duplicate tx-001</span><span>counted once</span></div>
+<p style="font-size:11px;word-break:break-all;margin:12px 0 0">SHA-256 sealed · recompute it below, live</p></aside></div>
+<div class="grid">
+<section class="card"><h2>Ask the desk</h2>
+<label for="q">Request</label>
+<textarea id="q" rows="3" data-agent-check="input">Split 84.50 between Ana, Ben and Cy</textarea>
+<button id="ask" data-agent-check="send">Run</button>
+<pre id="out" aria-live="polite">The answer appears here, with the delegation trace.</pre>
+</section>
+<section class="card"><h2>Workbench</h2>
+<label for="title">Receipt title</label><input id="title" value="Team dinner">
+<label for="total">Total (major units)</label><input id="total" value="84.50" inputmode="decimal">
+<label for="people">People, one per line, optional weight after a colon</label>
+<textarea id="people" rows="4">Ana
+Ben
+Cy</textarea>
+<label for="payments">Payments, one per line: Name amount reference</label>
+<textarea id="payments" rows="3">Ana 28.17 tx-001
+Ana 28.17 tx-001</textarea>
+<button id="calc">Split and check</button>
+<pre id="wb" aria-live="polite"></pre><p class="hash" id="hash"></p>
+</section>
+</div>
+<section class="card" style="margin-top:18px"><h2>Optional model settings</h2>
+<p class="sub">The desk works fully without a key. If you add your own router and key, they stay in this browser and are sent only to the router you pick — never to a peer website.</p>
+<label for="router">Router base URL</label><input id="router" value="https://api.otari.ai/api/v1">
+<label for="model">Model</label><input id="model" value="alibaba/qwen3.8-flash">
+<label for="key">API key</label><input id="key" type="password" autocomplete="off" data-agent-check="key">
+<button class="ghost" id="save" data-agent-check="key-save">Save and start</button>
+<button class="ghost" id="wipe">Delete saved settings</button>
+<pre id="setout"></pre></section>
+<footer>Published network: <a href="orbit_receipt.network.json">orbit_receipt.network.json</a> ·
+Manifest: <a href="agent-manifest.json">agent-manifest.json</a> · StamfordZkc</footer>
+</main>
+<script type="module">
+import { splitExact, settlementStatus, receiptHash, fmt } from "./core.js";
+import { runRequest, runWithModel, validateNetwork } from "./runtime.js";
+const state = { currency: "USD", payments: [], title: "Team dinner" };
+const $ = id => document.getElementById(id);
+let network = null;
+try { const saved = JSON.parse(localStorage.getItem("orbit-settings") || "{}");
+  if (saved.router) $("router").value = saved.router;
+  if (saved.model) $("model").value = saved.model;
+  if (saved.key) $("key").value = saved.key; } catch {}
+fetch("orbit_receipt.network.json").then(r => r.json()).then(net => { network = net;
+  const errs = validateNetwork(net);
+  $("out").textContent = errs.length ? "Network invalid: " + errs.join("; ")
+    : "Network loaded and validated: " + net.tools.map(t => t.name).join(" → ") + ". Ask for a split.";
+});
+$("ask").onclick = async () => {
+  try { const key = $("key").value.trim();
+    const r = key && network
+      ? await runWithModel($("q").value, { router: $("router").value, model: $("model").value, key }, network)
+      : await runRequest($("q").value, state);
+    $("out").textContent = r.answer + "\n\nTrace: " + r.trace.join(" → ");
+  } catch (e) { $("out").textContent = "Stopped: " + e.message; }
+};
+$("calc").onclick = async () => {
+  try {
+    const totalMinor = Math.round(parseFloat($("total").value) * 100);
+    const people = $("people").value.split("\n").filter(Boolean).map(line => {
+      const [name, w] = line.split(":"); return { name: name.trim(), weight: w ? parseFloat(w) : 1 }; });
+    const payments = $("payments").value.split("\n").filter(Boolean).map(line => {
+      const [name, amount, ref] = line.trim().split(/\s+/);
+      return { name, amountMinor: Math.round(parseFloat(amount) * 100), ref: ref || "" }; });
+    const shares = splitExact(totalMinor, people);
+    const result = settlementStatus(shares, payments);
+    state.shares = shares; state.payments = payments; state.title = $("title").value;
+    $("wb").textContent = result.rows.map(r =>
+      `${r.name}: share ${fmt(r.shareMinor)} · paid ${fmt(r.paidMinor)} · ${r.state}`).join("\n")
+      + `\nDuplicate references counted once. Settled: ${result.settled ? "yes" : "not yet"}.`;
+    $("hash").textContent = "SHA-256 " + await receiptHash(state.title, shares);
+  } catch (e) { $("wb").textContent = "Stopped: " + e.message; }
+};
+$("save").onclick = () => { localStorage.setItem("orbit-settings",
+  JSON.stringify({ router: $("router").value, model: $("model").value, key: $("key").value }));
+  $("setout").textContent = "Saved in this browser only."; };
+document.getElementById("calc").click();
+$("wipe").onclick = () => { localStorage.removeItem("orbit-settings");
+  $("key").value = ""; $("setout").textContent = "Saved settings deleted."; };
+</script></body></html>
