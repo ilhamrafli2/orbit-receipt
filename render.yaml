@@ -1,0 +1,20 @@
+# Render Blueprint — free web service (Rp0, no card on the Free plan).
+# Free services spin down after 15 min idle and take ~1 min to wake, so
+# this host is for the JSON API / badge / signed webhook. The judge demo
+# link should be the always-on static build (GitHub Pages / Cloudflare
+# Pages), which talks to Horizon directly and never sleeps.
+services:
+  - type: web
+    name: orbit-receipt
+    runtime: node
+    plan: free
+    buildCommand: npm ci --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Operator sets this in the Render dashboard only; never commit it.
+      # Without it, webhook delivery stays disabled (unsigned is refused).
+      - key: ORBIT_WEBHOOK_SECRET
+        sync: false

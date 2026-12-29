@@ -1,0 +1,38 @@
+# Security & privacy — Orbit Receipt
+
+## Model in one paragraph
+
+No custody in the classic flow (optional Soroban escrow custody is explicit and on-chain), no accounts, no database, no server-side secrets. A receipt
+lives in its share link; settlement truth is read from Horizon. The
+optional Node server stores nothing (except the legacy v1 in-memory map,
+which is never needed for verification) and the static app talks to
+Horizon directly. Demo payer/destination keys are throwaway testnet keys
+generated in page memory and never persisted or transmitted. Mainnet mode
+is read-only: there is no signing path in this build at all.
+
+## Threat model
+
+| Threat | Mitigation | Residual risk |
+|---|---|---|
+| Tampered link (title/amount/people/destination edited) | Integrity memo recomputed from the link; mismatch refuses to show settlement. Per-payer memo hash binds the whole canonical bill, so payments to an edited bill never match the original. | Anyone can mint a *new* bill with a different destination — check the destination in the receipt header before paying, as with any payment link. |
+| Fake USDC (same code, wrong issuer) | Issuer-exact matching per network (Circle testnet vs mainnet issuer are different and never cross-count). | None known for counting; wallet UX may still display fake assets. |
+| Replay / duplicate counting | Dedupe by transaction hash + operation id; duplicates reported, counted once. | A second real payment is a second payment — classified overpaid, refundable via refund plan. |
+| Wrong destination / failed tx / foreign memo | Rejected with explicit reasons, never counted. | — |
+| Link privacy | The link *is* the bill: anyone holding it sees title, names, shares, destination. This is what makes it publicly verifiable. | Do not put secrets in titles/names. Share per-person links (`&p=`) to limit casual exposure; the bill contents are still in the token. |
+| Void abuse | Voiding mints a superseding link; it cannot erase history or move money. The organizer (named at creation, default destination) can sign the void with SEP-53 message signing via Freighter; the signature is bound into the link integrity hash and verified in browser + API — an invalid signature is refused outright. Unsigned voids are labelled unsigned everywhere. | A third party can still mint an *unsigned* void link for a bill they hold — it only matters if the group accepts it, and the UI/API now say it is unsigned. |
+| Refund redirection | Refund entries are addressed to the account that actually paid (from Horizon), amount-exact, memo-bound to the receipt. | The collector signs in their own wallet and can edit anything there — the classic plan is a proposal, not escrow; refunds there are never automatic. The Soroban escrow registry makes refunds automatic on-chain per contributor for bills that use it. |
+| Mainnet fund loss | Mainnet payments are read-only: no demo payer, no Friendbot, and the Freighter flow refuses to build/submit a mainnet payment transaction (message signing for void is allowed — it moves no funds). SEP-7 URIs still render for the user's own wallet. | A user can still choose to pay a mainnet SEP-7 URI from their wallet — that is their wallet's confirmation screen, outside this app. |
+| CDN supply chain (Stellar SDK, QR lib, Freighter API, lazy-loaded) | Subresource Integrity hashes pinned for all three; CSP restricts script/connect origins (`object-src 'none'`, `worker-src 'self'`); failure degrades to copyable SEP-7 URI text. Freighter keys never leave the extension; the signed transaction is re-verified (destination, amount, memo, source, network) before submit. | If a CDN serves different bytes, the script is refused and demo payer/QR/Freighter stop working (fail-closed). |
+| Horizon / network failure | Explicit errors, auto-retry polling, status never cached by the service worker (a stale "paid" would be a lie). Scan uses the payments endpoint with early stop at receipt creation and incremental polls. | Scan window is the destination's latest 10,000 payment operations per request; the API returns `scanNextCursor` to continue statelessly into older pages, and says when the window filled. |
+| Server abuse (optional API) | Per-IP rate limit (120/min), 32 KB body cap, CSP/security headers (incl. Permissions-Policy, COOP/CORP), no storage to breach. Escrow JSON API simulates against a fixed Soroban RPC URL — contract/bill/source inputs are format-validated, never used as URLs (no SSRF); scan cursor accepts digits only. | Rate limit is in-memory per process. |
+| Escrow redirection / griefing | Collector and shares are fixed at `create_bill`; `release` is permissionless but can only pay that collector the non-excess total; `void` is organizer-only and refunds recorded contributors exactly; excess refunds use last-in attribution capped at each contribution; `pay_muxed` rejects W… addresses of other contracts and plain addresses; checked arithmetic everywhere, ≤64 shares, ≤128 contributors/share bounds refund loops; state written before the token pull so a hostile token cannot re-enter with stale accounting (a failed pull reverts everything). Hardened v3+v4+v5 (local audit): per-bill persistent storage entries (no single growing instance map), expiry enforced on create/pay (late payments rejected, partial release after expiry), destination/token equal to the contract rejected, double-release/void-after-release rejected, settled bills cannot be voided, void refunds paginate per share, accounted-liabilities tracking with reconcile() — cargo 40/40 (8 boundary/adversarial tests iter8 + 18 lifecycle/invariant tests iter9 incl. 128-contributor cap, no-netting across shares, deterministic 60-step accounting invariant; contract code unchanged since the deployed v5 wasm), deployed + exercised 19 tx. | Testnet-only, no external audit claimed. A bare SAC transfer to a W… address is never auto-credited; recovery is dual-attested claim_bare/recover_bare (organizer+payer, never the same account, capped by unaccounted excess, evidence sha256(txHash:eventId) single-use) — co-signers must verify the evidence event, a false co-signed claim could take another bare transfer but never accounted escrow. Anyone can create bills on the shared registry (spam bills cost the creator fees and cannot touch other bills). |
+| XSS via bill fields | All receipt/user strings are HTML-escaped before rendering; CSP `default-src 'self'`. | — |
+| Webhook forgery / SSRF | Events are signed HMAC-SHA256 over `t.rawBody` with `ORBIT_WEBHOOK_SECRET` (operator env only, ≥16 chars; unset = events labelled UNSIGNED and delivery refuses 501, never a fake signature). Receivers verify over raw bytes with 300 s tolerance + constant-time compare; deterministic idempotency key dedupes redelivery. Callback must be https:443 with a DNS hostname; server resolves DNS and rejects private/loopback/link-local/CGNAT answers, follows no redirects, 5 s timeout, never echoes receiver body. No subscription registry is stored, so there is no webhook database to leak. | DNS rebinding between resolve and connect is not fully pinned (no custom agent); operators needing that should egress-filter. `ORBIT_WEBHOOK_ALLOW_PRIVATE=1` exists for local tests only — never set it in production. |
+
+## What this build deliberately does not do
+
+No automatic refunds in the classic flow, no server push notifications
+(local + calendar reminders only), no mainnet payment signing, no
+analytics/tracking, no cookies. Indicative fiat (CoinGecko USD/IDR) is
+display-only with source + timestamp; settlement is always in-asset.
+Settlement finality, fees and account minimums are Stellar's.
